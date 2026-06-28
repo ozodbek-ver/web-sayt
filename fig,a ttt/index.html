@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KnowFlow — Bilim Dunyosi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080f;
+    --bg2: #0d0f1c;
+    --surface: #13162a;
+    --surface2: #1a1e36;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --gold: #ffd166;
+    --text: #e8eaf6;
+    --muted: #7b80a8;
+    --border: rgba(108,99,255,0.18);
+    --glow: 0 0 32px rgba(108,99,255,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  .cursor { position: fixed; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .12s, opacity .2s; mix-blend-mode: screen; }
+  .cursor-ring { position: fixed; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--accent); pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .25s ease, width .2s, height .2s; opacity: .5; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 6vw;
+    background: rgba(7,8,15,0.82);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.55rem; letter-spacing: -1px; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { background: var(--accent); color: #fff; border: none; padding: .55rem 1.5rem; border-radius: 99px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: .9rem; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,.4); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 6vw 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 70% 60% at 60% 40%, rgba(108,99,255,.18) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 90% 80%, rgba(255,101,132,.12) 0%, transparent 65%),
+                radial-gradient(ellipse 50% 50% at 10% 80%, rgba(67,233,123,.08) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(108,99,255,.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(108,99,255,.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: .5rem; background: rgba(108,99,255,.15); border: 1px solid var(--border); border-radius: 99px; padding: .35rem 1rem; font-size: .82rem; color: var(--accent); margin-bottom: 2rem; }
+  .hero-tag span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent3); display: inline-block; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 800; line-height: 1.08; letter-spacing: -2px; margin-bottom: 1.4rem; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin-bottom: 2.4rem; line-height: 1.7; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #fff; border: none; padding: .8rem 2rem; border-radius: 99px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 1rem; cursor: pointer; transition: transform .15s, box-shadow .2s; }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(108,99,255,.45); }
+  .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); padding: .8rem 2rem; border-radius: 99px; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 1rem; cursor: pointer; transition: border-color .2s, color .2s; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-stats { display: flex; gap: 3rem; margin-top: 3.5rem; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); }
+  .stat-label { font-size: .82rem; color: var(--muted); }
+  .hero-float { position: absolute; right: 6vw; top: 50%; transform: translateY(-50%); z-index: 1; display: flex; flex-direction: column; gap: 1.2rem; }
+  .float-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.5rem; min-width: 220px; box-shadow: var(--glow); animation: float 4s ease-in-out infinite; }
+  .float-card:nth-child(2) { animation-delay: -2s; margin-left: 30px; }
+  .float-card:nth-child(3) { animation-delay: -1s; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .fc-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .4rem; }
+  .fc-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.25rem; }
+  .fc-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot-green { background: var(--accent3); }
+  .dot-pink { background: var(--accent2); }
+  .dot-blue { background: var(--accent); }
+
+  /* ── SECTIONS COMMON ── */
+  section { padding: 100px 6vw; position: relative; }
+  .section-tag { font-size: .8rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 1rem; font-weight: 600; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+  .section-sub { color: var(--muted); max-width: 540px; font-size: 1rem; line-height: 1.7; margin-bottom: 3rem; }
+
+  /* ── TRENDING ── */
+  #trending { background: var(--bg2); }
+  .trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .trend-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s;
+    position: relative;
+  }
+  .trend-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(108,99,255,.2); }
+  .tc-img { height: 180px; position: relative; overflow: hidden; }
+  .tc-img-inner { width: 100%; height: 100%; background-size: cover; background-position: center; transition: transform .4s; }
+  .trend-card:hover .tc-img-inner { transform: scale(1.07); }
+  .tc-body { padding: 1.3rem 1.5rem 1.5rem; }
+  .tc-meta { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; }
+  .tc-cat { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: .25rem .75rem; border-radius: 99px; }
+  .cat-tech { background: rgba(108,99,255,.18); color: var(--accent); }
+  .cat-science { background: rgba(67,233,123,.15); color: var(--accent3); }
+  .cat-art { background: rgba(255,101,132,.15); color: var(--accent2); }
+  .cat-biz { background: rgba(255,209,102,.15); color: var(--gold); }
+  .tc-date { font-size: .75rem; color: var(--muted); }
+  .tc-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: .6rem; line-height: 1.3; }
+  .tc-desc { font-size: .88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+  .tc-footer { display: flex; align-items: center; justify-content: space-between; }
+  .tc-author { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: var(--muted); }
+  .tc-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 700; color: #fff; }
+  .tc-likes { font-size: .8rem; color: var(--muted); }
+  .tc-badge { position: absolute; top: 14px; right: 14px; background: var(--accent2); color: #fff; font-size: .68rem; font-weight: 700; padding: .25rem .65rem; border-radius: 99px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ── CATEGORIES ── */
+  #categories { background: var(--bg); }
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.2rem; }
+  .cat-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 1.8rem 1.4rem; display: flex; flex-direction: column; align-items: flex-start;
+    gap: .8rem; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .cat-item:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 30px rgba(108,99,255,.15); }
+  .cat-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .ci-purple { background: rgba(108,99,255,.2); }
+  .ci-green { background: rgba(67,233,123,.15); }
+  .ci-pink { background: rgba(255,101,132,.15); }
+  .ci-gold { background: rgba(255,209,102,.15); }
+  .ci-blue { background: rgba(56,189,248,.15); }
+  .ci-orange { background: rgba(251,146,60,.15); }
+  .cat-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .cat-count { font-size: .78rem; color: var(--muted); }
+
+  /* ── FEATURED ── */
+  #featured { background: var(--bg2); }
+  .featured-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; }
+  .featured-big { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; cursor: pointer; transition: box-shadow .2s; }
+  .featured-big:hover { box-shadow: 0 20px 60px rgba(108,99,255,.2); }
+  .fb-img { height: 320px; position: relative; }
+  .fb-img-inner { width: 100%; height: 100%; object-fit: cover; }
+  .fb-body { padding: 2rem; }
+  .fb-cat { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); background: rgba(108,99,255,.15); padding: .3rem .9rem; border-radius: 99px; margin-bottom: 1rem; }
+  .fb-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; line-height: 1.2; margin-bottom: 1rem; letter-spacing: -.5px; }
+  .fb-desc { color: var(--muted); font-size: .93rem; line-height: 1.7; }
+  .featured-side { display: flex; flex-direction: column; gap: 1.2rem; }
+  .side-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem; display: flex; gap: 1rem; cursor: pointer; transition: transform .2s, border-color .2s; }
+  .side-card:hover { transform: translateX(5px); border-color: var(--accent); }
+  .sc-img { width: 80px; height: 80px; border-radius: 12px; flex-shrink: 0; background-size: cover; background-position: center; }
+  .sc-body { flex: 1; }
+  .sc-cat { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent3); margin-bottom: .35rem; }
+  .sc-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .98rem; line-height: 1.3; margin-bottom: .4rem; }
+  .sc-date { font-size: .75rem; color: var(--muted); }
+
+  /* ── NEWSLETTER ── */
+  #newsletter {
+    background: var(--bg);
+    display: flex; align-items: center;
+  }
+  .nl-inner { background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%); border: 1px solid var(--border); border-radius: 28px; padding: 5rem; width: 100%; text-align: center; position: relative; overflow: hidden; box-shadow: var(--glow); }
+  .nl-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(108,99,255,.1) 0%, transparent 70%); pointer-events: none; }
+  .nl-inner h2 { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+  .nl-inner p { color: var(--muted); font-size: 1.05rem; margin-bottom: 2.5rem; }
+  .nl-form { display: flex; gap: .7rem; max-width: 480px; margin: 0 auto; }
+  .nl-input { flex: 1; background: var(--bg); border: 1.5px solid var(--border); color: var(--text); padding: .85rem 1.3rem; border-radius: 99px; font-family: 'DM Sans', sans-serif; font-size: .95rem; outline: none; transition: border-color .2s; }
+  .nl-input:focus { border-color: var(--accent); }
+  .nl-input::placeholder { color: var(--muted); }
+
+  /* ── WRITERS ── */
+  #writers { background: var(--bg2); }
+  .writers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.4rem; }
+  .writer-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .writer-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(108,99,255,.18); }
+  .wr-avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 1rem; border: 2.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .wr-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: .25rem; }
+  .wr-role { font-size: .8rem; color: var(--muted); margin-bottom: 1rem; }
+  .wr-stats { display: flex; justify-content: center; gap: 1.8rem; }
+  .ws-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; }
+  .ws-lab { font-size: .72rem; color: var(--muted); }
+  .wr-tag { display: inline-block; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; padding: .22rem .7rem; border-radius: 99px; margin-bottom: 1rem; }
+
+  /* ── POPULAR ── */
+  #popular { background: var(--bg); }
+  .pop-list { display: flex; flex-direction: column; gap: 1rem; }
+  .pop-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.6rem; display: flex; align-items: center; gap: 1.5rem; cursor: pointer; transition: transform .18s, border-color .18s; }
+  .pop-item:hover { transform: translateX(6px); border-color: var(--accent); }
+  .pop-num { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--surface2); min-width: 40px; line-height: 1; }
+  .pop-img { width: 70px; height: 70px; border-radius: 12px; flex-shrink: 0; background-size: cover; background-position: center; }
+  .pop-body { flex: 1; }
+  .pop-cat { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: .3rem; }
+  .pop-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: .3rem; }
+  .pop-meta { font-size: .78rem; color: var(--muted); }
+  .pop-views { font-size: .8rem; color: var(--muted); text-align: right; }
+  .pop-views span { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--text); display: block; }
+
+  /* ── FOOTER ── */
+  #footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 5rem 6vw 2.5rem; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+  .footer-brand p { color: var(--muted); font-size: .9rem; line-height: 1.7; margin-top: 1rem; max-width: 260px; }
+  .footer-col h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; margin-bottom: 1.2rem; }
+  .footer-col a { display: block; color: var(--muted); text-decoration: none; font-size: .88rem; margin-bottom: .6rem; transition: color .18s; }
+  .footer-col a:hover { color: var(--text); }
+  .footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .footer-copy { font-size: .82rem; color: var(--muted); }
+  .social-links { display: flex; gap: 1rem; }
+  .soc-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: .95rem; transition: border-color .2s, color .2s, background .2s; }
+  .soc-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,.1); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ── PROGRESS BAR ── */
+  #progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); z-index: 999; transition: width .1s; width: 0%; }
+
+  @media (max-width: 900px) {
+    .hero-float { display: none; }
+    .featured-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Know<span>Flow</span></div>
+  <ul class="nav-links">
+    <li><a href="#trending">Trending</a></li>
+    <li><a href="#categories">Kategoriyalar</a></li>
+    <li><a href="#featured">Tanlangan</a></li>
+    <li><a href="#writers">Mualliflar</a></li>
+    <li><a href="#popular">Mashhur</a></li>
+  </ul>
+  <button class="nav-cta">Ro'yxatdan o'tish</button>
+</nav>
+
+<!-- 1. HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content reveal">
+    <div class="hero-tag"><span></span> Yangi bilimlar dunyo sizi kutmoqda</div>
+    <h1>Bilim kelajagini <em>kashf eting</em> har kuni</h1>
+    <p class="hero-sub">Texnologiya, fan, san'at va biznes sohasidagi eng so'nggi trendlar, ekspert maqolalar va chuqur tahlillar — hammasi bir joyda.</p>
+    <div class="hero-btns">
+      <button class="btn-primary">Boshlash →</button>
+      <button class="btn-outline">Ko'proq bilish</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">180K+</div><div class="stat-label">O'quvchilar</div></div>
+      <div><div class="stat-num">4.2K</div><div class="stat-label">Maqolalar</div></div>
+      <div><div class="stat-num">98%</div><div class="stat-label">Sifat baholovi</div></div>
+    </div>
+  </div>
+  <div class="hero-float">
+    <div class="float-card">
+      <div class="fc-label">Bugun eng ko'p o'qildi</div>
+      <div class="fc-val"><span class="fc-dot dot-green"></span>AI Transformers</div>
+    </div>
+    <div class="float-card">
+      <div class="fc-label">Yangi maqola</div>
+      <div class="fc-val"><span class="fc-dot dot-pink"></span>Kvant hisoblash</div>
+    </div>
+    <div class="float-card">
+      <div class="fc-label">Trend mavzu</div>
+      <div class="fc-val"><span class="fc-dot dot-blue"></span>Web3 & Blockchain</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. TRENDING -->
+<section id="trending">
+  <div class="section-tag">🔥 Trendda</div>
+  <h2 class="section-title reveal">Eng Ko'p O'qilgan Maqolalar</h2>
+  <p class="section-sub reveal">Bugungi kunda eng faol muhokama qilinayotgan mavzular va yangi bilimlar.</p>
+  <div class="trend-grid">
+    <div class="trend-card reveal">
+      <div class="tc-img">
+        <div class="tc-img-inner" style="background: linear-gradient(135deg, #1a1a3e 0%, #6c63ff 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;">🤖</div>
+        <div class="tc-badge">HOT</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-meta"><span class="tc-cat cat-tech">Texnologiya</span><span class="tc-date">8 Iyun 2026</span></div>
+        <div class="tc-title">GPT-5 va Inson Aqli: Oxirgi chegara</div>
+        <div class="tc-desc">Sun'iy intellekt insoniy fikrlashni qanchalik taqlid qila oladi? Yangi tadqiqot natijalari...</div>
+        <div class="tc-footer">
+          <div class="tc-author"><div class="tc-avatar">AK</div> Alisher K.</div>
+          <div class="tc-likes">❤️ 2.4k</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card reveal">
+      <div class="tc-img">
+        <div class="tc-img-inner" style="background: linear-gradient(135deg, #0d2a0d 0%, #43e97b 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;">🧬</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-meta"><span class="tc-cat cat-science">Fan</span><span class="tc-date">7 Iyun 2026</span></div>
+        <div class="tc-title">CRISPR Gen Muhandisligi: Yangi imkoniyatlar</div>
+        <div class="tc-desc">Genetik kasalliklarni davolashda CRISPR texnologiyasining so'nggi yutuqlari haqida...</div>
+        <div class="tc-footer">
+          <div class="tc-author"><div class="tc-avatar" style="background:var(--accent3);">ZR</div> Zulfiya R.</div>
+          <div class="tc-likes">❤️ 1.8k</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card reveal">
+      <div class="tc-img">
+        <div class="tc-img-inner" style="background: linear-gradient(135deg, #2a0d1a 0%, #ff6584 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;">🎨</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-meta"><span class="tc-cat cat-art">San'at</span><span class="tc-date">6 Iyun 2026</span></div>
+        <div class="tc-title">Generativ San'at: Ijodkorlik va Mashina</div>
+        <div class="tc-desc">AI tomonidan yaratilgan san'at asarlari raqamli galereyalarni zabt etmoqda. Bu trendning kelajagi...</div>
+        <div class="tc-footer">
+          <div class="tc-author"><div class="tc-avatar" style="background:var(--accent2);">DM</div> Dilnoza M.</div>
+          <div class="tc-likes">❤️ 3.1k</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card reveal">
+      <div class="tc-img">
+        <div class="tc-img-inner" style="background: linear-gradient(135deg, #1a1500 0%, #ffd166 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;">💼</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-meta"><span class="tc-cat cat-biz">Biznes</span><span class="tc-date">5 Iyun 2026</span></div>
+        <div class="tc-title">Startaplar uchun 2026 yil tendentsiyalari</div>
+        <div class="tc-desc">Eng muvaffaqiyatli startaplar qanday strategiyalardan foydalanmoqda? Mutaxassislar fikri...</div>
+        <div class="tc-footer">
+          <div class="tc-author"><div class="tc-avatar" style="background:var(--gold);color:#1a1500;">BN</div> Bobur N.</div>
+          <div class="tc-likes">❤️ 956</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card reveal">
+      <div class="tc-img">
+        <div class="tc-img-inner" style="background: linear-gradient(135deg, #0d1a2a 0%, #38bdf8 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;">🌐</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-meta"><span class="tc-cat cat-tech">Texnologiya</span><span class="tc-date">4 Iyun 2026</span></div>
+        <div class="tc-title">Web3: Markazlashtirilmagan Internet</div>
+        <div class="tc-desc">Blockchain texnologiyasi internetni qanday o'zgartiradi? Kelajakdagi raqamli iqtisodiyot...</div>
+        <div class="tc-footer">
+          <div class="tc-author"><div class="tc-avatar" style="background:#38bdf8;">SK</div> Sardor K.</div>
+          <div class="tc-likes">❤️ 1.3k</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card reveal">
+      <div class="tc-img">
+        <div class="tc-img-inner" style="background: linear-gradient(135deg, #1a100d 0%, #fb923c 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;">🚀</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-meta"><span class="tc-cat cat-science">Fan</span><span class="tc-date">3 Iyun 2026</span></div>
+        <div class="tc-title">Mars Missiyasi 2027: Tayyorgarlik bosqichlari</div>
+        <div class="tc-desc">SpaceX va NASA birgalikda Marsdagi birinchi odam ekspeditsiyasini rejalashtirmoqda...</div>
+        <div class="tc-footer">
+          <div class="tc-author"><div class="tc-avatar" style="background:#fb923c;">FY</div> Farida Y.</div>
+          <div class="tc-likes">❤️ 4.7k</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CATEGORIES -->
+<section id="categories">
+  <div class="section-tag">📚 Bo'limlar</div>
+  <h2 class="section-title reveal">Barcha Yo'nalishlar</h2>
+  <p class="section-sub reveal">Qiziqishingizga mos bo'lim toping va chuqur o'rganing.</p>
+  <div class="cat-grid">
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-purple">💻</div>
+      <div class="cat-name">Texnologiya</div>
+      <div class="cat-count">842 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-green">🔬</div>
+      <div class="cat-name">Fan & Tadqiqot</div>
+      <div class="cat-count">614 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-pink">🎨</div>
+      <div class="cat-name">San'at & Dizayn</div>
+      <div class="cat-count">389 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-gold">📈</div>
+      <div class="cat-name">Biznes & Iqtisod</div>
+      <div class="cat-count">520 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-blue">🧠</div>
+      <div class="cat-name">Psixologiya</div>
+      <div class="cat-count">278 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-orange">🌍</div>
+      <div class="cat-name">Jamiyat & Madaniyat</div>
+      <div class="cat-count">443 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-green">💊</div>
+      <div class="cat-name">Sog'liq</div>
+      <div class="cat-count">365 maqola</div>
+    </div>
+    <div class="cat-item reveal">
+      <div class="cat-icon ci-purple">📸</div>
+      <div class="cat-name">Foto & Video</div>
+      <div class="cat-count">198 maqola</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FEATURED -->
+<section id="featured">
+  <div class="section-tag">⭐ Tanlangan</div>
+  <h2 class="section-title reveal">Redaksiya Tanlovi</h2>
+  <p class="section-sub reveal">Mutaxassislarimiz tomonidan eng sifatli deb topilgan maqolalar.</p>
+  <div class="featured-grid">
+    <div class="featured-big reveal">
+      <div class="fb-img" style="background: linear-gradient(135deg, #1a0a2e 0%, #6c63ff 60%, #ff6584 100%);display:flex;align-items:center;justify-content:center;font-size:6rem;">🌌</div>
+      <div class="fb-body">
+        <span class="fb-cat">Tanlangan Maqola</span>
+        <div class="fb-title">Kvant Hisoblash: Kompyuterlarning Yangi Eri Boshlanyapti</div>
+        <div class="fb-desc">IBM va Google kvant protsessorlaridagi so'nggi yutuqlar — klassik kompyuterlarga nisbatan 1 million marta tezroq hisoblashlar endi haqiqatga aylanmoqda. Bu inqilob sanoat, tibbiyot va kriptografiyani butunlay o'zgartiradi.</div>
+      </div>
+    </div>
+    <div class="featured-side">
+      <div class="side-card reveal">
+        <div class="sc-img" style="background: linear-gradient(135deg, #0d2a0d, #43e97b);display:flex;align-items:center;justify-content:center;font-size:2rem;">🧬</div>
+        <div class="sc-body">
+          <div class="sc-cat">Biotexnologiya</div>
+          <div class="sc-title">Organoid texnologiyasi kasalliklarni davolashda yangi yo'l ochadi</div>
+          <div class="sc-date">7 Iyun 2026</div>
+        </div>
+      </div>
+      <div class="side-card reveal">
+        <div class="sc-img" style="background: linear-gradient(135deg, #2a0d1a, #ff6584);display:flex;align-items:center;justify-content:center;font-size:2rem;">🎭</div>
+        <div class="sc-body">
+          <div class="sc-cat">Madaniyat</div>
+          <div class="sc-title">Metaverse teatr: Virtual sahnadagi haqiqiy his-tuyg'ular</div>
+          <div class="sc-date">6 Iyun 2026</div>
+        </div>
+      </div>
+      <div class="side-card reveal">
+        <div class="sc-img" style="background: linear-gradient(135deg, #1a1500, #ffd166);display:flex;align-items:center;justify-content:center;font-size:2rem;">⚡</div>
+        <div class="sc-body">
+          <div class="sc-cat">Energetika</div>
+          <div class="sc-title">Yadro sintezi reaktori 2026 yilda birinchi elektr energiyasini beradi</div>
+          <div class="sc-date">5 Iyun 2026</div>
+        </div>
+      </div>
+      <div class="side-card reveal">
+        <div class="sc-img" style="background: linear-gradient(135deg, #0a1a2a, #38bdf8);display:flex;align-items:center;justify-content:center;font-size:2rem;">🤝</div>
+        <div class="sc-body">
+          <div class="sc-cat">Iqtisodiyot</div>
+          <div class="sc-title">O'zbekistondagi texnologiya startaplari: 5 yillik taraqqiyot</div>
+          <div class="sc-date">4 Iyun 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. NEWSLETTER -->
+<section id="newsletter">
+  <div class="nl-inner reveal">
+    <div class="nl-bg"></div>
+    <div class="section-tag" style="justify-content:center;display:flex;">✉️ Xabarnoma</div>
+    <h2>Yangiliklardан <em style="font-style:normal;color:var(--accent)">Xabardor Bo'ling</em></h2>
+    <p>Har haftada eng yaxshi maqolalar, trendlar va ekspert tahlillarni to'g'ridan-to'g'ri emailingizga yuboring.</p>
+    <div class="nl-form">
+      <input class="nl-input" type="email" placeholder="Email manzilingiz...">
+      <button class="btn-primary">Obuna →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6. WRITERS -->
+<section id="writers">
+  <div class="section-tag">✍️ Mualliflar</div>
+  <h2 class="section-title reveal">Top Mualliflar</h2>
+  <p class="section-sub reveal">Platformamizning eng faol va sifatli muallif hamjamiyati.</p>
+  <div class="writers-grid">
+    <div class="writer-card reveal">
+      <div class="wr-avatar" style="background:rgba(108,99,255,.2);">👨‍💻</div>
+      <div class="wr-name">Alisher Karimov</div>
+      <div class="wr-role">AI & Texnologiya eksperti</div>
+      <div class="wr-tag" style="background:rgba(108,99,255,.15);color:var(--accent);">Texnologiya</div>
+      <div class="wr-stats">
+        <div><div class="ws-val">148</div><div class="ws-lab">Maqola</div></div>
+        <div><div class="ws-val">42K</div><div class="ws-lab">O'quvchi</div></div>
+      </div>
+    </div>
+    <div class="writer-card reveal">
+      <div class="wr-avatar" style="background:rgba(67,233,123,.15);">👩‍🔬</div>
+      <div class="wr-name">Zulfiya Rashidova</div>
+      <div class="wr-role">Biotexnologiya olimi</div>
+      <div class="wr-tag" style="background:rgba(67,233,123,.15);color:var(--accent3);">Fan</div>
+      <div class="wr-stats">
+        <div><div class="ws-val">92</div><div class="ws-lab">Maqola</div></div>
+        <div><div class="ws-val">28K</div><div class="ws-lab">O'quvchi</div></div>
+      </div>
+    </div>
+    <div class="writer-card reveal">
+      <div class="wr-avatar" style="background:rgba(255,101,132,.15);">👩‍🎨</div>
+      <div class="wr-name">Dilnoza Mirzayeva</div>
+      <div class="wr-role">Raqamli san'atkor</div>
+      <div class="wr-tag" style="background:rgba(255,101,132,.15);color:var(--accent2);">San'at</div>
+      <div class="wr-stats">
+        <div><div class="ws-val">67</div><div class="ws-lab">Maqola</div></div>
+        <div><div class="ws-val">19K</div><div class="ws-lab">O'quvchi</div></div>
+      </div>
+    </div>
+    <div class="writer-card reveal">
+      <div class="wr-avatar" style="background:rgba(255,209,102,.15);">👨‍💼</div>
+      <div class="wr-name">Bobur Nazarov</div>
+      <div class="wr-role">Biznes strateg</div>
+      <div class="wr-tag" style="background:rgba(255,209,102,.15);color:var(--gold);">Biznes</div>
+      <div class="wr-stats">
+        <div><div class="ws-val">115</div><div class="ws-lab">Maqola</div></div>
+        <div><div class="ws-val">35K</div><div class="ws-lab">O'quvchi</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. POPULAR -->
+<section id="popular">
+  <div class="section-tag">📊 Reytinglar</div>
+  <h2 class="section-title reveal">Bu Hafta Mashhur</h2>
+  <p class="section-sub reveal">Ko'rishlar soni bo'yicha eng yuqori o'rinlardagi maqolalar.</p>
+  <div class="pop-list">
+    <div class="pop-item reveal">
+      <div class="pop-num">01</div>
+      <div class="pop-img" style="background:linear-gradient(135deg,#1a1a3e,#6c63ff);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🤖</div>
+      <div class="pop-body">
+        <div class="pop-cat">Texnologiya</div>
+        <div class="pop-title">GPT-5 va Inson Aqli: Oxirgi chegara</div>
+        <div class="pop-meta">Alisher Karimov · 8 Iyun 2026</div>
+      </div>
+      <div class="pop-views"><span>84.2K</span>Ko'rishlar</div>
+    </div>
+    <div class="pop-item reveal">
+      <div class="pop-num">02</div>
+      <div class="pop-img" style="background:linear-gradient(135deg,#1a100d,#fb923c);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🚀</div>
+      <div class="pop-body">
+        <div class="pop-cat">Fan</div>
+        <div class="pop-title">Mars Missiyasi 2027: Tayyorgarlik bosqichlari</div>
+        <div class="pop-meta">Farida Yusupova · 3 Iyun 2026</div>
+      </div>
+      <div class="pop-views"><span>71.8K</span>Ko'rishlar</div>
+    </div>
+    <div class="pop-item reveal">
+      <div class="pop-num">03</div>
+      <div class="pop-img" style="background:linear-gradient(135deg,#2a0d1a,#ff6584);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🎨</div>
+      <div class="pop-body">
+        <div class="pop-cat">San'at</div>
+        <div class="pop-title">Generativ San'at: Ijodkorlik va Mashina</div>
+        <div class="pop-meta">Dilnoza Mirzayeva · 6 Iyun 2026</div>
+      </div>
+      <div class="pop-views"><span>58.4K</span>Ko'rishlar</div>
+    </div>
+    <div class="pop-item reveal">
+      <div class="pop-num">04</div>
+      <div class="pop-img" style="background:linear-gradient(135deg,#0d1a2a,#38bdf8);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🌐</div>
+      <div class="pop-body">
+        <div class="pop-cat">Texnologiya</div>
+        <div class="pop-title">Web3: Markazlashtirilmagan Internet</div>
+        <div class="pop-meta">Sardor Kalandarov · 4 Iyun 2026</div>
+      </div>
+      <div class="pop-views"><span>42.1K</span>Ko'rishlar</div>
+    </div>
+    <div class="pop-item reveal">
+      <div class="pop-num">05</div>
+      <div class="pop-img" style="background:linear-gradient(135deg,#0d2a0d,#43e97b);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🧬</div>
+      <div class="pop-body">
+        <div class="pop-cat">Fan</div>
+        <div class="pop-title">CRISPR Gen Muhandisligi: Yangi imkoniyatlar</div>
+        <div class="pop-meta">Zulfiya Rashidova · 7 Iyun 2026</div>
+      </div>
+      <div class="pop-views"><span>39.7K</span>Ko'rishlar</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FOOTER -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Know<span>Flow</span></div>
+      <p>Bilim dunyosining eng yaxshi manzili. Texnologiya, fan, san'at va biznesda eng so'nggi yangiliklarni birinchi bilib turing.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Sayt</h4>
+      <a href="#">Asosiy sahifa</a>
+      <a href="#">Trending</a>
+      <a href="#">Kategoriyalar</a>
+      <a href="#">Mualliflar</a>
+    </div>
+    <div class="footer-col">
+      <h4>Kompaniya</h4>
+      <a href="#">Biz haqimizda</a>
+      <a href="#">Ish o'rinlari</a>
+      <a href="#">Hamkorlik</a>
+      <a href="#">Bog'lanish</a>
+    </div>
+    <div class="footer-col">
+      <h4>Qo'llab-quvvatlash</h4>
+      <a href="#">Yordam markazi</a>
+      <a href="#">Maxfiylik siyosati</a>
+      <a href="#">Foydalanish shartlari</a>
+      <a href="#">Cookie sozlamalari</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 KnowFlow. Barcha huquqlar himoyalangan.</div>
+    <div class="social-links">
+      <button class="soc-btn">𝕏</button>
+      <button class="soc-btn">in</button>
+      <button class="soc-btn">📘</button>
+      <button class="soc-btn">📸</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animRing() { rx += (mx-rx)*.12; ry += (my-ry)*.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animRing); }
+  animRing();
+  document.querySelectorAll('a,button,.trend-card,.cat-item,.side-card,.pop-item,.writer-card,.featured-big').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width='54px'; ring.style.height='54px'; cursor.style.transform='translate(-50%,-50%) scale(1.5)'; });
+    el.addEventListener('mouseleave', () => { ring.style.width='38px'; ring.style.height='38px'; cursor.style.transform='translate(-50%,-50%) scale(1)'; });
+  });
+
+  // PROGRESS
+  const prog = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    prog.style.width = pct + '%';
+  });
+
+  // SCROLL REVEAL
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 6) * 0.08 + 's';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
